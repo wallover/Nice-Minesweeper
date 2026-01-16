@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Threading;
+using System.Windows.Media;
 using MasterMinesweeper.Models;
 using MasterMinesweeper.Services;
 
@@ -50,6 +51,28 @@ public class MainViewModel : INotifyPropertyChanged
     
     public event PropertyChangedEventHandler? PropertyChanged;
     
+    private bool _isGameOver;
+    private string _gameResultTitle = "";
+    private Brush _gameResultBrush = Brushes.Transparent;
+    
+    public bool IsGameOver
+    {
+        get => _isGameOver;
+        private set { _isGameOver = value; OnPropertyChanged(); }
+    }
+    
+    public string GameResultTitle
+    {
+        get => _gameResultTitle;
+        private set { _gameResultTitle = value; OnPropertyChanged(); }
+    }
+    
+    public Brush GameResultBrush
+    {
+        get => _gameResultBrush;
+        private set { _gameResultBrush = value; OnPropertyChanged(); }
+    }
+    
     public GameBoard GameBoard
     {
         get => _gameBoard;
@@ -89,6 +112,14 @@ public class MainViewModel : INotifyPropertyChanged
     public bool IsIntermediateSelected => CurrentDifficulty == Difficulty.Intermediate;
     public bool IsExpertSelected => CurrentDifficulty == Difficulty.Expert;
     
+    public bool IsLeaderboardVisible
+    {
+        get => _isLeaderboardVisible;
+        set { _isLeaderboardVisible = value; OnPropertyChanged(); }
+    }
+    
+    private bool _isLeaderboardVisible;
+    
     public Leaderboard Leaderboard => _leaderboard;
     public GameStats Stats => _stats;
     
@@ -99,6 +130,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ICommand RevealCellCommand { get; }
     public ICommand ToggleFlagCommand { get; }
     public ICommand ChordRevealCommand { get; }
+    public ICommand ToggleLeaderboardCommand { get; }
     
     public MainViewModel()
     {
@@ -141,6 +173,7 @@ public class MainViewModel : INotifyPropertyChanged
                 ChordReveal(row, col);
             }
         });
+        ToggleLeaderboardCommand = new RelayCommand(_ => IsLeaderboardVisible = !IsLeaderboardVisible);
         
         GameBoard.GameStateChanged += OnGameStateChanged;
         GameBoard.BoardChanged += () => OnPropertyChanged(nameof(GameBoard));
@@ -155,6 +188,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         _timer.Stop();
         ElapsedSeconds = 0;
+        IsGameOver = false; // 重置游戏结束状态
         HintMessage = "待命中：逻辑验证确保100%可解。";
         
         GameBoard.Initialize(CurrentDifficulty);
@@ -231,8 +265,13 @@ public class MainViewModel : INotifyPropertyChanged
             _stats.GetStats(CurrentDifficulty).RecordGame(state == GameState.Won, ElapsedSeconds);
             _dataService.SaveStats(_stats);
             
+            IsGameOver = true;
+            
             if (state == GameState.Won)
             {
+                GameResultTitle = "VICTORY";
+                GameResultBrush = new SolidColorBrush(Color.FromRgb(0x22, 0xc5, 0x5e)); // Green
+                
                 // 添加排行榜记录
                 _leaderboard.AddEntry(CurrentDifficulty, new LeaderboardEntry
                 {
@@ -246,6 +285,8 @@ public class MainViewModel : INotifyPropertyChanged
             }
             else
             {
+                GameResultTitle = "GAME OVER";
+                GameResultBrush = new SolidColorBrush(Color.FromRgb(0xef, 0x44, 0x44)); // Red
                 HintMessage = "💥 游戏结束！点击重置按钮重新开始";
             }
         }

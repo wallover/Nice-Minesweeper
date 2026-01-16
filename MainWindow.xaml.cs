@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using MasterMinesweeper.Models;
 using MasterMinesweeper.ViewModels;
 
@@ -203,8 +204,32 @@ public partial class MainWindow : Window
         };
         
         border.Child = content;
+
+        // 设置变换中心和初始变换
+        border.RenderTransformOrigin = new Point(0.5, 0.5);
+        border.RenderTransform = new ScaleTransform();
         
+        // 动画方法
+        void AnimateScale(double to, double durationMs, IEasingFunction? easing = null)
+        {
+            var scale = (ScaleTransform)border.RenderTransform;
+            var anim = new DoubleAnimation(to, TimeSpan.FromMilliseconds(durationMs));
+            if (easing != null) anim.EasingFunction = easing;
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
+        }
+
         // 事件处理
+        border.PreviewMouseLeftButtonDown += (s, e) =>
+        {
+             AnimateScale(0.85, 100);
+        };
+
+        border.PreviewMouseLeftButtonUp += (s, e) =>
+        {
+             AnimateScale(1.0, 500, new ElasticEase { EasingMode = EasingMode.EaseOut, Oscillations = 1, Springiness = 5 });
+        };
+        
         border.MouseLeftButtonDown += (s, e) =>
         {
             if (e.RightButton == MouseButtonState.Pressed)
