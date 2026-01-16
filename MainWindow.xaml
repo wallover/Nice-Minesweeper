@@ -1,0 +1,235 @@
+<Window x:Class="MasterMinesweeper.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MasterMinesweeper.ViewModels"
+        xmlns:converters="clr-namespace:MasterMinesweeper.Converters"
+        Title="Master Minesweeper"
+        Height="800" Width="1100"
+        MinHeight="600" MinWidth="800"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BackgroundBrush}"
+        KeyDown="Window_KeyDown">
+    
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+    
+    <Window.Resources>
+        <converters:NumberToColorConverter x:Key="NumberToColorConverter"/>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:DifficultyToNameConverter x:Key="DifficultyToNameConverter"/>
+    </Window.Resources>
+    
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- 顶部区域 -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 标题 -->
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TitleGradientBrush}">
+                    MASTER MINESWEEPER
+                </TextBlock>
+                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0">
+                    <Run Text="● "/>
+                    <Run Text="子集规约引擎 · V2.1"/>
+                </TextBlock>
+            </StackPanel>
+            
+            <!-- 难度选择 -->
+            <Border Grid.Column="1" Background="{StaticResource CardBackgroundBrush}" CornerRadius="10" Padding="4" Margin="0,0,20,0">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="初级" 
+                            Command="{Binding SetDifficultyCommand}" 
+                            CommandParameter="Beginner">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DifficultyButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBeginnerSelected}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PrimaryAccentBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="中级" 
+                            Command="{Binding SetDifficultyCommand}" 
+                            CommandParameter="Intermediate">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DifficultyButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsIntermediateSelected}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PrimaryAccentBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="高级" 
+                            Command="{Binding SetDifficultyCommand}" 
+                            CommandParameter="Expert">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DifficultyButtonStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsExpertSelected}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PrimaryAccentBrush}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Border>
+            
+            <!-- 计数器和重置 -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- 地雷计数 -->
+                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="💣" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding GameBoard.RemainingMines}" FontSize="18" FontWeight="SemiBold" 
+                                   Foreground="{StaticResource FlagBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 计时器 -->
+                <Border Background="{StaticResource CardBackgroundBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⏱" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding ElapsedSeconds}" FontSize="18" FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                
+                <!-- 重置按钮 -->
+                <Button Command="{Binding NewGameCommand}" Style="{StaticResource ResetButtonStyle}" ToolTip="重新开始 (F2)">
+                    <TextBlock Text="🔄" FontSize="18"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+        
+        <!-- 游戏板区域 -->
+        <Border Grid.Row="1" x:Name="GameBoardContainer" Style="{StaticResource CardStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <UniformGrid x:Name="GameBoardGrid"/>
+        </Border>
+        
+        <!-- 底部区域 -->
+        <Grid Grid.Row="2" Margin="0,20,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- 推理核心面板 -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <Button Grid.Column="0" Command="{Binding GetHintCommand}" 
+                            Width="48" Height="48" Margin="0,0,16,0"
+                            Style="{StaticResource ResetButtonStyle}" ToolTip="获取提示">
+                        <TextBlock Text="🧠" FontSize="24"/>
+                    </Button>
+                    
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="DEDUCTION CORE" FontSize="12" FontWeight="SemiBold" 
+                                   Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding HintMessage}" FontSize="13" 
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            
+            <!-- 控制说明面板 -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="10,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="CONTROLS" FontSize="12" FontWeight="SemiBold" 
+                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,16"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <!-- 揭开区域 -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{StaticResource CardBorderBrush}" CornerRadius="4" Width="24" Height="24" Margin="0,0,10,0">
+                                    <TextBlock Text="◐" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" 
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="左键" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="揭开区域" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        
+                        <!-- 标记地雷 -->
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{StaticResource CardBorderBrush}" CornerRadius="4" Width="24" Height="24" Margin="0,0,10,0">
+                                    <TextBlock Text="◑" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" 
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="右键" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="标记地雷" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        
+                        <!-- 智能开图 -->
+                        <StackPanel Grid.Row="1" Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{StaticResource CardBorderBrush}" CornerRadius="4" Width="24" Height="24" Margin="0,0,10,0">
+                                    <TextBlock Text="◉" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" 
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="左+右键" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="智能开图" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        
+                        <!-- 重新开始 -->
+                        <StackPanel Grid.Row="1" Grid.Column="1">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="{StaticResource PrimaryAccentBrush}" CornerRadius="4" Width="24" Height="24" Margin="0,0,10,0">
+                                    <TextBlock Text="F2" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" 
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="快捷键" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    <TextBlock Text="重新开始" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
