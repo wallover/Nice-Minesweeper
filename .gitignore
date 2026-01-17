@@ -49,3 +49,5 @@ artifacts/
 publish/
 publish-small/
 *.exe
+debug_log.txt
+debug_slim.txt

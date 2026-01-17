@@ -189,10 +189,12 @@ public partial class MainWindow : Window
         {
             Width = 28,
             Height = 28,
-            Margin = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            Margin = new Thickness(0, 0, 1, 1),  // 只有右边和下边有1像素间距
+            CornerRadius = new CornerRadius(0),  // 移除圆角，确保边缘精确
             Cursor = Cursors.Hand,
-            Background = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55))
+            Background = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55)),
+            UseLayoutRounding = true,
+            SnapsToDevicePixels = true
         };
         
         var content = new TextBlock
@@ -217,6 +219,16 @@ public partial class MainWindow : Window
             if (easing != null) anim.EasingFunction = easing;
             scale.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
             scale.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
+        }
+        
+        // 直接重置缩放（无动画）
+        void ResetScale()
+        {
+            var scale = (ScaleTransform)border.RenderTransform;
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            scale.ScaleX = 1.0;
+            scale.ScaleY = 1.0;
         }
 
         // 事件处理
@@ -267,6 +279,8 @@ public partial class MainWindow : Window
         {
             var cell = ViewModel.GameBoard.Cells[row, col];
             border.Background = GetCellBackground(cell);
+            // 鼠标离开时重置缩放，防止鼠标回弹问题导致格子卡在缩小状态
+            ResetScale();
         };
         
         return border;

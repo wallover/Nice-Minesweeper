@@ -130,7 +130,7 @@
         <!-- 游戏板区域 -->
         <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Border x:Name="GameBoardContainer" Style="{StaticResource CardStyle}">
-                <UniformGrid x:Name="GameBoardGrid"/>
+                <UniformGrid x:Name="GameBoardGrid" Background="#1e293b" UseLayoutRounding="True" SnapsToDevicePixels="True"/>
             </Border>
             
             <!-- 排行榜覆盖层 -->
